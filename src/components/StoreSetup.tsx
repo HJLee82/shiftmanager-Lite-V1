@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { createStore } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Body, Button, Card, H1, Muted, Screen, TextField } from '@/ui';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 /** Shown once, on an admin's first login, to create their store. */
 export function StoreSetup() {
   const { session, reload, signOut } = useSession();
+  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   if (session.status !== 'needsStore') return null;

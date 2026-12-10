@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { Body, Button, H2 } from '.';
-import { colors } from './theme';
+import { makeStyles, useTheme } from './theme-context';
 
 type Choice<T> = { label: string; value: T; color?: 'blue' | 'green' | 'red' | 'grey' };
 type Request = { title: string; message?: string; choices: Choice<unknown>[]; resolve: (v: unknown) => void };
@@ -10,6 +10,8 @@ const DialogContext = createContext<((r: Omit<Request, 'resolve'>) => Promise<un
 
 /** One modal at a time; works the same on web and phones. */
 export function DialogProvider({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  const s = useStyles();
   const [req, setReq] = useState<Request | null>(null);
   const open = useCallback((r: Omit<Request, 'resolve'>) => new Promise((resolve) => setReq({ ...r, resolve })), []);
   const close = (v: unknown) => {
@@ -51,8 +53,8 @@ export function useDialog() {
   };
 }
 
-const s = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', padding: 16 },
-  box: { backgroundColor: '#fff', borderRadius: 12, padding: 20, gap: 10, width: '100%', maxWidth: 420 },
+const useStyles = makeStyles((colors) => ({
+  backdrop: { flex: 1, backgroundColor: colors.backdrop, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  box: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 20, gap: 10, width: '100%', maxWidth: 420 },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-});
+}));

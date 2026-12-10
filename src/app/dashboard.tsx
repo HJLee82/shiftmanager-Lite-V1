@@ -7,7 +7,7 @@ import { closedReason, isAvailable, PERIODS, type ScheduleData } from '@/lib/sch
 import { useStore } from '@/lib/session';
 import { photoUrl } from '@/lib/supabase';
 import { Avatar, Body, Button, Card, H1, H2, Loading, Muted, Row, Screen } from '@/ui';
-import { colors, toneColors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 export default function Dashboard() {
   const dates = weekDates(mondayOf(today()));
@@ -54,6 +54,7 @@ export default function Dashboard() {
  * Morning-available first, then Night.
  */
 function AvailableToday({ data, date }: { data: ScheduleData; date: string }) {
+  const { colors, tones: toneColors } = useTheme();
   const closed = closedReason(data, date);
   const onShift = new Set(data.assignments.filter((a) => a.date === date).map((a) => a.employeeId));
   const available = data.employees

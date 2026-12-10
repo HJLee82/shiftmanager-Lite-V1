@@ -6,7 +6,7 @@ import {
   type Assignment, type Period, type ScheduleData,
 } from '@/lib/schedule';
 import { Body, Button, Label, Row, Select } from '@/ui';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 /**
  * Add or edit one assignment: Available / Others / Shift / Role dropdowns.
@@ -22,6 +22,7 @@ export function InlineShiftForm({
   onSave: (a: Omit<Assignment, 'id'>) => void;
   onCancel: () => void;
 }) {
+  const { colors } = useTheme();
   const shifts = period ? shiftsForPeriod(data, date, period) : [...data.shiftTypes].sort((a, b) => a.startTime.localeCompare(b.startTime));
   const [shiftId, setShiftId] = useState(initial?.shiftTypeId ?? shifts[0]?.id ?? '');
   const [employeeId, setEmployeeId] = useState(initial?.employeeId ?? '');
@@ -48,7 +49,7 @@ export function InlineShiftForm({
     return <Body style={{ color: colors.muted }}>No {period ?? ''} shifts. Add shift hours in Settings.</Body>;
   }
   return (
-    <View style={{ backgroundColor: '#f9fafb', borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, gap: 8 }}>
+    <View style={{ backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, gap: 8 }}>
       <Label>Available</Label>
       <Select
         value={inAvailable ? employeeId : ''}

@@ -1,11 +1,12 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/lib/session';
 import { hasUnsavedChanges } from '@/lib/unsaved';
-import { useIsPhone } from '@/ui';
+import { ThemeToggle, useIsPhone } from '@/ui';
 import { useDialog } from '@/ui/dialog';
-import { colors, MAX_WIDTH } from '@/ui/theme';
+import { MAX_WIDTH } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 const LINKS: { href: Href; label: string; match: string; adminOnly?: boolean }[] = [
   { href: '/dashboard', label: 'Dashboard', match: '/dashboard' },
@@ -21,6 +22,8 @@ export function NavBar({ position }: { position: 'top' | 'bottom' }) {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   const phone = useIsPhone();
+  const { colors } = useTheme();
+  const s = useStyles();
   if (session.status !== 'admin' && session.status !== 'viewer') return null;
   if (position === 'bottom' && !phone) return null;
 
@@ -43,7 +46,10 @@ export function NavBar({ position }: { position: 'top' | 'bottom' }) {
   if (phone && position === 'top') {
     return (
       <View style={[s.top, { paddingTop: insets.top }]}>
-        <View style={[s.topInner, { paddingVertical: 12 }]}>{brand}</View>
+        <View style={[s.topInner, { paddingVertical: 12, gap: 12 }]}>
+          {brand}
+          <ThemeToggle />
+        </View>
       </View>
     );
   }
@@ -73,6 +79,7 @@ export function NavBar({ position }: { position: 'top' | 'bottom' }) {
               <Text style={[s.link, path.startsWith(l.match) && { color: colors.text, fontWeight: '600' }]}>{l.label}</Text>
             </Pressable>
           ))}
+          <ThemeToggle />
           {isAdmin && (
             <Pressable onPress={signOut}>
               <Text style={s.link}>Log out</Text>
@@ -84,15 +91,15 @@ export function NavBar({ position }: { position: 'top' | 'bottom' }) {
   );
 }
 
-const s = StyleSheet.create({
-  top: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: '#fff' },
+const useStyles = makeStyles((colors) => ({
+  top: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
   topInner: { width: '100%', maxWidth: MAX_WIDTH + 32, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'baseline', gap: 10, flexShrink: 1 },
   logo: { fontSize: 19, fontWeight: '700', color: colors.text },
   links: { flexDirection: 'row', alignItems: 'center', gap: 24 },
-  link: { fontSize: 15, color: '#4b5563' },
+  link: { fontSize: 15, color: colors.secondary },
   store: { fontSize: 13, color: colors.faint, flexShrink: 1 },
-  tabs: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: '#fff', paddingTop: 8 },
+  tabs: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface, paddingTop: 8 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 6 },
   tabText: { fontSize: 13, color: colors.muted },
-});
+}));

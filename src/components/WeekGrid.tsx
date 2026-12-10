@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { formatShortDay, today } from '@/lib/dates';
 import {
   assignmentsFor, closedReason, PERIODS, sectionCandidates, shiftTimeLabel,
@@ -7,7 +7,7 @@ import {
 } from '@/lib/schedule';
 import type { StagedSchedule } from '@/lib/staged';
 import { Link, useIsPhone } from '@/ui';
-import { colors } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 import { InlineShiftForm } from './InlineShiftForm';
 import { ShiftCard, UnavailableBanner } from './ShiftCard';
 
@@ -25,6 +25,8 @@ export function SectionBlock({
   canAdd?: boolean;
   large?: boolean;
 }) {
+  const { colors } = useTheme();
+  const s = useStyles();
   const [editing, setEditing] = useState<string | null>(null); // assignment id, 'new', or null
   const items = assignmentsFor(data, date, period);
   const form = (initial?: Assignment) => (
@@ -84,6 +86,8 @@ export function WeekGrid({
 }) {
   const now = today();
   const phone = useIsPhone();
+  const { colors } = useTheme();
+  const s = useStyles();
   // Columns share the visible width (min 122px, then scroll); without a fixed width
   // a horizontal ScrollView sizes each column to its longest unwrapped text.
   const [width, setWidth] = useState(0);
@@ -92,7 +96,7 @@ export function WeekGrid({
   const pill = (date: string) => (
     <Pressable onPress={onDayPress && (() => onDayPress(date))} disabled={!onDayPress} accessibilityRole={onDayPress ? 'link' : undefined}>
       <View style={[s.pill, date === now && s.todayPill]}>
-        <Text style={[s.pillText, date === now && { color: '#fff' }]}>{formatShortDay(date)}</Text>
+        <Text style={[s.pillText, date === now && { color: colors.onAccent }]}>{formatShortDay(date)}</Text>
       </View>
     </Pressable>
   );
@@ -132,7 +136,7 @@ export function WeekGrid({
       {dates.map((date) => {
         const closed = closedReason(data, date);
         return (
-          <View key={date} style={[s.column, { width: colWidth }, date === highlight && s.highlight, closed && { backgroundColor: '#fafafa' }]}>
+          <View key={date} style={[s.column, { width: colWidth }, date === highlight && s.highlight, closed && { backgroundColor: colors.surfaceAlt }]}>
             {pill(date)}
             {closed ? (
               <Text style={s.closed}>{closed}</Text>
@@ -151,17 +155,17 @@ export function WeekGrid({
 }
 
 const GAP = 8;
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   grid: { gap: GAP, alignItems: 'flex-start' },
   column: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 7, gap: 8 },
   highlight: { borderColor: colors.blue, borderWidth: 2 },
   pill: { borderRadius: 6, paddingVertical: 4, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border },
   todayPill: { backgroundColor: colors.blue, borderBottomWidth: 0 },
-  pillText: { fontSize: 12, fontWeight: '700', color: '#4b5563' },
+  pillText: { fontSize: 12, fontWeight: '700', color: colors.secondary },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: 11, color: colors.faint },
   empty: { textAlign: 'center', color: colors.faint, paddingVertical: 10 },
   divider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
   closed: { color: colors.faint, textAlign: 'center', paddingVertical: 16, fontSize: 13 },
-  closedRow: { color: colors.faint, fontSize: 13, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 10, backgroundColor: '#fafafa' },
-});
+  closedRow: { color: colors.faint, fontSize: 13, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 10, backgroundColor: colors.surfaceAlt },
+}));

@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { Tone } from '@/lib/schedule';
 import { Link, RoleBadge } from '@/ui';
-import { colors, toneColors } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 /** Employee first name + role initial circle, then "start - end". Blue for morning, purple for night; afternoon and Night-only starters inverted. */
 export function ShiftCard({
@@ -15,7 +15,8 @@ export function ShiftCard({
   onDelete?: () => void;
   large?: boolean;
 }) {
-  const c = toneColors[tone];
+  const c = useTheme().tones[tone];
+  const s = useStyles();
   return (
     <View style={[s.card, { backgroundColor: c.bg }, large && { padding: 12 }]}>
       <View style={s.top}>
@@ -39,6 +40,7 @@ export function ShiftCard({
 
 /** Red, bold names of employees who can't work this section. */
 export function UnavailableBanner({ names }: { names: string[] }) {
+  const s = useStyles();
   if (names.length === 0) return null;
   return (
     <View style={s.banner}>
@@ -48,7 +50,7 @@ export function UnavailableBanner({ names }: { names: string[] }) {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { borderRadius: 8, paddingHorizontal: 7, paddingVertical: 8, gap: 2 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   name: { fontWeight: '700', fontSize: 14, flexShrink: 1 },
@@ -57,4 +59,4 @@ const s = StyleSheet.create({
   banner: { backgroundColor: colors.unavailableBg, borderRadius: 8, padding: 8, gap: 2 },
   bannerTitle: { color: colors.unavailableText, fontSize: 11 },
   bannerNames: { color: colors.unavailableText, fontWeight: '700', fontSize: 13 },
-});
+}));

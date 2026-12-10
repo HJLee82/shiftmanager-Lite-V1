@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavBar } from '@/components/NavBar';
@@ -7,6 +8,7 @@ import { StoreSetup } from '@/components/StoreSetup';
 import { SessionProvider, useSession } from '@/lib/session';
 import { Loading } from '@/ui';
 import { DialogProvider } from '@/ui/dialog';
+import { ThemeProvider, useTheme } from '@/ui/theme-context';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
 
@@ -15,9 +17,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <DialogProvider>
-            <Shell />
-          </DialogProvider>
+          <ThemeProvider>
+            <DialogProvider>
+              <Shell />
+            </DialogProvider>
+          </ThemeProvider>
         </SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
@@ -26,13 +30,22 @@ export default function RootLayout() {
 
 function Shell() {
   const { session } = useSession();
-  if (session.status === 'loading') return <Loading />;
-  if (session.status === 'needsStore') return <StoreSetup />;
+  const { colors, scheme } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {session.status === 'loading' ? <Loading /> : session.status === 'needsStore' ? <StoreSetup /> : <Routes />}
+    </View>
+  );
+}
+
+function Routes() {
+  const { session } = useSession();
 
   const hasStore = session.status === 'admin' || session.status === 'viewer';
   // Client-side routing only; Supabase Row Level Security is what actually blocks viewer writes.
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+    <>
       <NavBar position="top" />
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
@@ -57,6 +70,6 @@ function Shell() {
         </Stack>
       </View>
       <NavBar position="bottom" />
-    </View>
+    </>
   );
 }

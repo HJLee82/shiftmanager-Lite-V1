@@ -13,7 +13,7 @@ import { periodOf, type OpenDay, type ScheduleData, type ShiftType, type Store }
 import { useSession, useStore } from '@/lib/session';
 import { Body, Button, Card, Checkbox, H1, Label, Link, Loading, Muted, Row, Screen, Select, TextField, TimeSelect, useIsPhone } from '@/ui';
 import { useDialog } from '@/ui/dialog';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 export default function Settings() {
   const { data } = useStoreData();
@@ -47,6 +47,7 @@ function useSaveStore() {
 }
 
 function StoreCard() {
+  const { colors } = useTheme();
   const { db, store } = useStore();
   const { reload, signOut } = useSession();
   const { confirm, notify } = useDialog();
@@ -86,6 +87,7 @@ function StoreCard() {
 }
 
 function OpenHoursCard() {
+  const { colors } = useTheme();
   const { store } = useStore();
   const phone = useIsPhone();
   const save = useSaveStore();
@@ -204,6 +206,7 @@ const END_OPTIONS = [
 ];
 
 function ShiftRow({ shift, onDone }: { shift?: ShiftType; onDone?: () => void }) {
+  const { colors } = useTheme();
   const { db, store } = useStore();
   const phone = useIsPhone();
   const { confirm } = useDialog();
@@ -257,6 +260,7 @@ function ShiftHoursCard({ data }: { data: ScheduleData }) {
 }
 
 function StoreUnavailabilityCard({ data }: { data: ScheduleData }) {
+  const { colors } = useTheme();
   const { db, store } = useStore();
   const save = useWrite(saveStoreUnavailability);
   const del = useWrite(deleteRow);
@@ -274,7 +278,7 @@ function StoreUnavailabilityCard({ data }: { data: ScheduleData }) {
     <Card title="Store Unavailability">
       <DateCalendar month={month} onMonthChange={setMonth} marked={new Set(data.storeUnavailability.map((u) => u.date))} onPress={pick} />
       {date && (
-        <View style={{ gap: 8, marginTop: 14, padding: 12, backgroundColor: '#f9fafb', borderRadius: 8 }}>
+        <View style={{ gap: 8, marginTop: 14, padding: 12, backgroundColor: colors.surfaceAlt, borderRadius: 8 }}>
           <Body style={{ fontWeight: '600' }}>{formatLongDate(date)}</Body>
           <TextField label="Reason" value={reason} onChangeText={setReason} placeholder="e.g. Holiday" />
           <Row>

@@ -9,13 +9,14 @@ import type { Employee, ScheduleData } from '@/lib/schedule';
 import { useStore } from '@/lib/session';
 import { photoUrl } from '@/lib/supabase';
 import { Avatar, Body, Button, Card, H1, Link, Muted, Row, Screen, TextField, useIsPhone } from '@/ui';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 import { AvailabilityEditor } from './Availability';
 import { DateCalendar } from './DateCalendar';
 
 /** Add (no `employee`) or edit an employee. */
 export function EmployeeForm({ data, employee }: { data: ScheduleData; employee?: Employee }) {
   const { db, store } = useStore();
+  const { colors } = useTheme();
   const save = useWrite(saveEmployee);
   const phone = useIsPhone();
   const [name, setName] = useState(employee?.name ?? '');
