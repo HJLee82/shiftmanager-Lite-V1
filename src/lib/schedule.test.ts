@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, formatEnd, formatShortDay, formatStart, mondayOf, monthGrid } from './dates';
+import { dayKey, formatEnd, formatRange, formatShortDay, formatStart, mondayOf, monthGrid } from './dates';
 import {
   assignmentsFor, closedReason, isAvailable, periodOf, planCopy, sectionCandidates, shiftTimeLabel, toneOf,
   type ScheduleData, type ShiftType,
@@ -35,6 +35,8 @@ describe('dates', () => {
     expect(formatStart('16:00')).toBe('4:00pm');
     expect(formatEnd('15:00')).toBe('3pm');
     expect(formatShortDay('2026-06-08')).toBe('Mon, 6/8');
+    expect(formatRange('2026-12-01', '2026-12-07')).toBe('Dec 1 – 7');
+    expect(formatRange('2026-11-30', '2026-12-06')).toBe('Nov 30 – Dec 6');
   });
   it('weeks start Monday, month grids start Sunday', () => {
     expect(mondayOf('2026-06-14')).toBe('2026-06-08');
@@ -129,6 +131,15 @@ describe('planCopy', () => {
     ];
     expect(planCopy(d, [WED], 'replace')).toMatchObject({ toDelete: ['2'], toInsert: [{ employeeId: 'alice' }] });
     expect(planCopy(d, [WED], 'merge')).toMatchObject({ toDelete: [], toInsert: [] });
+  });
+  it('copies from further back with weeksBack', () => {
+    const d = base();
+    d.assignments = [
+      { id: '1', employeeId: 'alice', shiftTypeId: 'open', roleId: null, date: PREV },
+      { id: '2', employeeId: 'alice', shiftTypeId: 'open', roleId: 'r', date: '2026-05-20' }, // 3 weeks before WED
+    ];
+    expect(planCopy(d, [WED], 'replace', 3).toInsert).toEqual([{ employeeId: 'alice', shiftTypeId: 'open', roleId: 'r', date: WED }]);
+    expect(planCopy(d, [WED], 'replace', 2).toInsert).toEqual([]);
   });
   it('skips closed dates', () => {
     const d = base();

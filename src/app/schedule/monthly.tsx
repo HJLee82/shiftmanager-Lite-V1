@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import { DateCalendar } from '@/components/DateCalendar';
 import { ScheduleTabs } from '@/components/ScheduleTabs';
-import { useCopyPreviousWeek } from '@/components/useCopyPreviousWeek';
+import { useCopyWeek } from '@/components/useCopyWeek';
 import { WeekGrid } from '@/components/WeekGrid';
 import { addDays, formatMonth, formatMonthDay, isDate, isMonth, mondayOf, today, weekDates } from '@/lib/dates';
 import { useScheduleData } from '@/lib/queries';
-import { assignmentsFor, closedReason, PERIODS, type ScheduleData } from '@/lib/schedule';
+import { assignmentsFor, closedReason, COPY_WEEKS, PERIODS, type ScheduleData } from '@/lib/schedule';
 import { useStore } from '@/lib/session';
 import { useStagedSchedule } from '@/lib/staged';
 import { hasUnsavedChanges, useUnsavedChanges } from '@/lib/unsaved';
@@ -87,14 +87,14 @@ function DayCell({ data, date, selected }: { data: ScheduleData; date: string; s
   );
 }
 
-/** "Week of {Mon}" with in-place editing, Copy Previous Week and Done. */
+/** "Week of {Mon}" with in-place editing, Copy a Week and Done. */
 function WeekEditor({ date }: { date: string }) {
   const { isAdmin } = useStore();
   const dates = weekDates(mondayOf(date));
-  // From the week before, so Copy Previous Week has its source.
-  const { data } = useScheduleData(addDays(dates[0], -7), dates[6]);
+  // From COPY_WEEKS weeks before, so Copy a Week has its sources.
+  const { data } = useScheduleData(addDays(dates[0], -7 * COPY_WEEKS), dates[6]);
   const staged = useStagedSchedule(data);
-  const copy = useCopyPreviousWeek(staged);
+  const copy = useCopyWeek(staged);
   const { confirm } = useDialog();
   useUnsavedChanges(staged.dirty);
 
@@ -111,7 +111,7 @@ function WeekEditor({ date }: { date: string }) {
         <H2>Week of {formatMonthDay(dates[0])}</H2>
         {isAdmin && (
           <Row>
-            <Button title="Copy Previous Week" color="grey" onPress={() => copy(dates)} disabled={!staged.view} />
+            <Button title="Copy a Week" color="grey" onPress={() => copy(dates)} disabled={!staged.view} />
             <Button title={staged.pending ? 'Saving…' : 'Done'} color="grey" onPress={staged.commit} disabled={!staged.dirty || staged.pending} />
           </Row>
         )}

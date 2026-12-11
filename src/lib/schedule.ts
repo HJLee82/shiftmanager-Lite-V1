@@ -136,15 +136,18 @@ export function sectionCandidates(data: ScheduleData, date: string, period: Peri
   };
 }
 
+/** How many past weeks the manager can copy from. */
+export const COPY_WEEKS = 4;
+
 export type CopyMode = 'replace' | 'merge';
 export type CopySkip = { date: string; employeeName: string; reason: string };
 
 /**
- * Copy assignments from 7 days before each target date.
+ * Copy assignments from `weeksBack` weeks before each target date (1 = the previous week).
  * Replace removes the targets' existing assignments first; Merge keeps them and skips duplicates.
  * Skips closed dates and employees who are now unavailable.
  */
-export function planCopy(data: ScheduleData, targets: string[], mode: CopyMode) {
+export function planCopy(data: ScheduleData, targets: string[], mode: CopyMode, weeksBack = 1) {
   const targetSet = new Set(targets);
   const existing = data.assignments.filter((a) => targetSet.has(a.date));
   const kept = mode === 'replace' ? [] : existing;
@@ -152,7 +155,7 @@ export function planCopy(data: ScheduleData, targets: string[], mode: CopyMode) 
   const skipped: CopySkip[] = [];
 
   for (const date of targets) {
-    const source = data.assignments.filter((a) => a.date === addDays(date, -7));
+    const source = data.assignments.filter((a) => a.date === addDays(date, -7 * weeksBack));
     const closed = closedReason(data, date);
     for (const a of source) {
       const emp = data.employees.find((e) => e.id === a.employeeId);

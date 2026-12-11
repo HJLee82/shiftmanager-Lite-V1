@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { InlineShiftForm } from '@/components/InlineShiftForm';
-import { useCopyPreviousWeek } from '@/components/useCopyPreviousWeek';
+import { useCopyWeek } from '@/components/useCopyWeek';
 import { SectionBlock } from '@/components/WeekGrid';
 import { addDays, formatLongDate, isDate, mondayOf, today } from '@/lib/dates';
 import { useScheduleData } from '@/lib/queries';
-import { closedReason, PERIODS } from '@/lib/schedule';
+import { closedReason, COPY_WEEKS, PERIODS } from '@/lib/schedule';
 import { useStore } from '@/lib/session';
 import { useStagedSchedule } from '@/lib/staged';
 import { useUnsavedChanges } from '@/lib/unsaved';
@@ -19,10 +19,10 @@ export default function Daily() {
   const date = isDate(params.date) ? params.date : today();
   const { isAdmin } = useStore();
   const { colors } = useTheme();
-  // From 7 days earlier, so Copy Previous Week has its source.
-  const { data } = useScheduleData(addDays(date, -7), date);
+  // From COPY_WEEKS weeks earlier, so Copy a Week has its sources.
+  const { data } = useScheduleData(addDays(date, -7 * COPY_WEEKS), date);
   const staged = useStagedSchedule(data);
-  const copy = useCopyPreviousWeek(staged);
+  const copy = useCopyWeek(staged);
   const { confirm } = useDialog();
   const [adding, setAdding] = useState(false);
   useUnsavedChanges(staged.dirty);
@@ -52,7 +52,7 @@ export default function Daily() {
         </Row>
         {isAdmin && !closed && (
           <Row>
-            <Button title="Copy Previous Week" color="grey" onPress={() => copy([date])} disabled={!view} />
+            <Button title="Copy a Week" color="grey" onPress={() => copy([date])} disabled={!view} />
             <Button title="+ Add Shift" color="green" onPress={() => setAdding(true)} disabled={!view} />
             <Button title={staged.pending ? 'Saving…' : 'Done'} color="grey" onPress={done} disabled={staged.pending} />
           </Row>
