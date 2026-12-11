@@ -141,7 +141,33 @@ describe('planCopy', () => {
     expect(planCopy(d, [WED], 'replace', 3).toInsert).toEqual([{ employeeId: 'alice', shiftTypeId: 'open', roleId: 'r', date: WED }]);
     expect(planCopy(d, [WED], 'replace', 2).toInsert).toEqual([]);
   });
-  it('skips closed dates', () => {
+  it('copies onto a special closed date as-is; the closure hides them', () => {
+    const d = base();
+    d.storeUnavailability = [{ id: 'x', date: WED, reason: 'New Year' }];
+    d.employeeUnavailability = [{ id: 'u', employeeId: 'alice', date: WED, reason: 'Doctor' }];
+    d.assignments = [
+      { id: '1', employeeId: 'alice', shiftTypeId: 'open', roleId: 'r', date: PREV },
+      { id: '2', employeeId: 'bob', shiftTypeId: 'night', roleId: null, date: PREV },
+    ];
+    const plan = planCopy(d, [WED], 'replace');
+    expect(plan.toInsert).toEqual([
+      { employeeId: 'alice', shiftTypeId: 'open', roleId: 'r', date: WED },
+      { employeeId: 'bob', shiftTypeId: 'night', roleId: null, date: WED },
+    ]);
+    expect(plan.skipped).toEqual([]);
+    expect(closedReason(d, WED)).toBe('New Year');
+  });
+  it('carries hidden shifts from a special closed date into an open week', () => {
+    const d = base();
+    d.storeUnavailability = [{ id: 'x', date: WED, reason: 'New Year' }];
+    d.assignments = [{ id: '1', employeeId: 'alice', shiftTypeId: 'open', roleId: null, date: WED }];
+    const next = '2026-06-17';
+    expect(planCopy(d, [next], 'replace')).toMatchObject({
+      toInsert: [{ employeeId: 'alice', shiftTypeId: 'open', roleId: null, date: next }],
+      skipped: [],
+    });
+  });
+  it('skips regular closed weekdays', () => {
     const d = base();
     d.assignments = [{ id: '1', employeeId: 'alice', shiftTypeId: 'open', roleId: null, date: '2026-06-01' }];
     expect(planCopy(d, ['2026-06-08'], 'replace').skipped[0].reason).toBe('store closed (Closed)');

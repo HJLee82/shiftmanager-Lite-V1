@@ -242,7 +242,8 @@ Everyone failing 2–4 → listed as **Unavailable** (red, bold, top of section)
 - The manager picks the source from a list of the last 4 weeks (only weeks with shifts, each with its dates and shift count).
 - Daily page: copy the same weekday from that week. Weekly/monthly week editor: copy all 7 days.
 - If target already has assignments → confirm: *Replace* or *Merge*.
-- Skip (and report in a toast) assignments where the employee is now unavailable, deleted, or the store is closed.
+- Skip (and report in a toast) assignments where the employee is now unavailable, deleted, or the store is closed that weekday (Open hours).
+- **Special closed days** (store unavailability, e.g. New Year) are copied as-is: the shifts are stored but hidden behind the closure, so they carry over when that week is copied again and reappear if the closure is removed.
 
 **Done / Save:** edits are staged locally; `Done` commits them; leaving with unsaved changes shows a confirm.
 
