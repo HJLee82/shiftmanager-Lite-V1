@@ -69,6 +69,12 @@ export const formatLongDate = (date: string) =>
   fmt(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 /** "June 8" */
 export const formatMonthDay = (date: string) => fmt(date, { month: 'long', day: 'numeric' });
+/** "Dec 1 – 7", or "Nov 30 – Dec 6" across months */
+export function formatRange(from: string, to: string) {
+  const start = fmt(from, { month: 'short', day: 'numeric' });
+  const end = from.slice(0, 7) === to.slice(0, 7) ? String(Number(to.slice(8))) : fmt(to, { month: 'short', day: 'numeric' });
+  return `${start} – ${end}`;
+}
 /** "June 2026" */
 export const formatMonth = (month: string) => fmt(`${month}-01`, { month: 'long', year: 'numeric' });
 /** "June" */

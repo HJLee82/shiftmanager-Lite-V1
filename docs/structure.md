@@ -20,7 +20,7 @@ gluestack-ui can be adopted once its NativeWind v5 stack is stable).
 | Access Settings page | ✅ | ❌ (hide nav link, block route) |
 
 Rules:
-- Viewers never see edit controls (Edit, Delete, ✏️, 🗑, `+ Add`, `+ Add Shift`, `Copy Previous Week`, `Done`, `Save`).
+- Viewers never see edit controls (Edit, Delete, ✏️, 🗑, `+ Add`, `+ Add Shift`, `Copy a Week`, `Done`, `Save`).
 - Permission must be enforced **in the database** (Supabase Row Level Security), not only by hiding buttons.
 - Admin: Supabase email + password account, **invite only** (created in the Supabase dashboard). One admin account = one store.
 - Viewer: no login. Opens the store's private **share link** (`/s/[shareToken]`). Admin can regenerate the link to revoke old ones.
@@ -150,7 +150,7 @@ Derived display values:
 
 ### 5.4 Daily Schedule Detail (`/schedule/daily/[date]`)
 Header row: `← Back` · **Wednesday, June 10, 2026** · buttons (admin only):
-- `Copy Previous Week` — copy assignments for this **same weekday from 7 days earlier** into this day (see §6).
+- `Copy a Week` — copy assignments for this **same weekday from 1–4 weeks earlier** into this day (see §6).
 - `+ Add Shift` (green) — opens `InlineShiftForm` (choose Morning or Night by shift type).
 - `Done` — saves all pending changes and returns to weekly view.
 
@@ -177,7 +177,7 @@ Body: two cards — **Morning** and **Night**. Each card:
   - Each section has `+ Add` (green, admin) → `InlineShiftForm` inline in that section.
   - Each card has ✏️ edit and 🗑 delete.
   - Unavailable employees shown at top of each section (same red bold style).
-  - Buttons: `Copy Previous Week` · `Done`.
+  - Buttons: `Copy a Week` · `Done`.
   - Clicked date's column is highlighted.
 
 ### 5.6 Employees List (`/employees`)
@@ -237,8 +237,9 @@ Example (break 3–4pm): Open Team 10:30am → Morning; Night 4:00pm → Night. 
 
 Everyone failing 2–4 → listed as **Unavailable** (red, bold, top of section).
 
-**Copy Previous Week:**
-- Daily page: copy the same weekday from 7 days earlier. Weekly/monthly week editor: copy all 7 days.
+**Copy a Week:**
+- The manager picks the source from a list of the last 4 weeks (only weeks with shifts, each with its dates and shift count).
+- Daily page: copy the same weekday from that week. Weekly/monthly week editor: copy all 7 days.
 - If target already has assignments → confirm: *Replace* or *Merge*.
 - Skip (and report in a toast) assignments where the employee is now unavailable, deleted, or the store is closed.
 
@@ -273,5 +274,5 @@ Phones: bottom tab bar instead of the top nav; cards and forms stack to one colu
 4. Employees list / detail / add / edit
 5. Shared `WeekGrid`, `ShiftCard`, `MonthCalendar`
 6. Dashboard → Weekly → Daily (in-place edit) → Monthly (+ week editor)
-7. Copy Previous Week
+7. Copy a Week
 8. Viewer-mode pass: confirm every edit control is hidden and every write is blocked server-side
