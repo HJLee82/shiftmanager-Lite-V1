@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useSession } from '@/lib/session';
 import { adminDb } from '@/lib/supabase';
-import { Body, Button, Card, H1, Muted, Screen, TextField } from '@/ui';
-import { colors } from '@/ui/theme';
+import { Body, Button, Card, H1, Muted, Row, Screen, TextField, ThemeToggle } from '@/ui';
+import { useTheme } from '@/ui/theme-context';
 
 export default function Login() {
   const { session } = useSession();
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -21,7 +22,10 @@ export default function Login() {
 
   return (
     <Screen>
-      <Card style={{ maxWidth: 380, width: '100%', alignSelf: 'center', gap: 14, marginTop: 40 }}>
+      <Row style={{ justifyContent: 'flex-end' }}>
+        <ThemeToggle />
+      </Row>
+      <Card style={{ maxWidth: 380, width: '100%', alignSelf: 'center', gap: 14, marginTop: 8 }}>
         <H1>ShiftManager Lite</H1>
         {session.status === 'signedOut' && session.invalidLink && (
           <Body style={{ color: colors.unavailableText }}>This link is no longer valid. Ask your manager for the new one.</Body>

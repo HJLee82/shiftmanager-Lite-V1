@@ -12,7 +12,7 @@ import { useStagedSchedule } from '@/lib/staged';
 import { hasUnsavedChanges, useUnsavedChanges } from '@/lib/unsaved';
 import { Button, H1, H2, Loading, Row, Screen, useIsPhone } from '@/ui';
 import { useDialog } from '@/ui/dialog';
-import { colors, toneColors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 export default function Monthly() {
   const params = useLocalSearchParams<{ month?: string; date?: string }>();
@@ -54,15 +54,16 @@ function DayCell({ data, date, selected }: { data: ScheduleData; date: string; s
   );
   const isToday = date === today();
   const phone = useIsPhone();
+  const { colors, tones: toneColors } = useTheme();
   return (
     <View
       style={{
         minHeight: 76, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.blue : colors.border, borderRadius: 8,
-        padding: 6, gap: 3, backgroundColor: closed && !isToday ? '#f9fafb' : '#fff',
+        padding: 6, gap: 3, backgroundColor: closed && !isToday ? colors.surfaceAlt : colors.surface,
       }}
     >
       <View style={isToday ? { backgroundColor: colors.blue, borderRadius: 11, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' } : undefined}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: isToday ? '#fff' : colors.text }}>{Number(date.slice(8))}</Text>
+        <Text style={{ fontSize: 12, fontWeight: '700', color: isToday ? colors.onAccent : colors.text }}>{Number(date.slice(8))}</Text>
       </View>
       {closed ? (
         <Text style={{ fontSize: 10, color: colors.faint }} numberOfLines={1}>{closed}</Text>

@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { DAY_KEYS, DAY_LABELS, type DayKey } from '@/lib/dates';
 import { periodOf, shiftTimeLabel, type Employee, type ScheduleData } from '@/lib/schedule';
 import { Checkbox, Row, Select, Toggle, useIsPhone } from '@/ui';
-import { colors, toneColors } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Availability is per weekday, so periods use a reference date with that weekday (2026-06-07 is a Sunday).
 const refDate = (d: DayKey) => `2026-06-${String(7 + DAY_KEYS.indexOf(d)).padStart(2, '0')}`;
@@ -10,6 +10,8 @@ const refDate = (d: DayKey) => `2026-06-${String(7 + DAY_KEYS.indexOf(d)).padSta
 /** Read-only grid: Morning/Night rows × Sun–Sat columns. On phones, one line per open day. */
 export function AvailabilityTable({ data, employee }: { data: ScheduleData; employee: Employee }) {
   const phone = useIsPhone();
+  const { colors, tones: toneColors } = useTheme();
+  const s = useStyles();
   if (phone) {
     return (
       <View style={s.table}>
@@ -116,7 +118,7 @@ export function AvailabilityEditor({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   table: { borderWidth: 1, borderColor: colors.border, borderRadius: 6 },
   row: { flexDirection: 'row' },
   head: { width: 72, padding: 8 },
@@ -125,4 +127,4 @@ const s = StyleSheet.create({
   dash: { color: colors.faint, fontSize: 11, paddingTop: 8 },
   listRow: { alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8 },
   chip: { fontSize: 11, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 6, textAlign: 'center', overflow: 'hidden' },
-});
+}));

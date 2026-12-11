@@ -11,12 +11,13 @@ import { useStagedSchedule } from '@/lib/staged';
 import { useUnsavedChanges } from '@/lib/unsaved';
 import { Body, Button, Card, H1, Link, Loading, Row, Screen } from '@/ui';
 import { useDialog } from '@/ui/dialog';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 export default function Daily() {
   const params = useLocalSearchParams<{ date: string }>();
   const date = isDate(params.date) ? params.date : today();
   const { isAdmin } = useStore();
+  const { colors } = useTheme();
   // From 7 days earlier, so Copy Previous Week has its source.
   const { data } = useScheduleData(addDays(date, -7), date);
   const staged = useStagedSchedule(data);

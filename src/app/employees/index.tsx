@@ -4,10 +4,11 @@ import { Pressable, Text, View } from 'react-native';
 import { useStoreData } from '@/lib/queries';
 import { photoUrl } from '@/lib/supabase';
 import { Avatar, Body, Button, H1, Loading, Muted, Row, Screen, TextField } from '@/ui';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 export default function Employees() {
   const { data } = useStoreData();
+  const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const list = data?.employees.filter((e) => e.name.toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -30,7 +31,7 @@ export default function Employees() {
               onPress={() => router.push(`/employees/${e.id}`)}
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: 16, padding: 18, borderWidth: 1, borderRadius: 10,
-                borderColor: colors.border, backgroundColor: pressed ? colors.subtle : '#fff',
+                borderColor: colors.border, backgroundColor: pressed ? colors.subtle : colors.surface,
               })}
             >
               <Avatar name={e.name} url={photoUrl(e.photoPath)} />

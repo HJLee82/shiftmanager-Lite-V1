@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { addMonths, DAY_KEYS, DAY_LABELS, formatMonth, monthGrid, today } from '@/lib/dates';
 import { Link } from '@/ui';
-import { colors } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 /**
  * Compact Sunday-first month calendar. `marked` dates are red filled circles, today has a blue outline.
@@ -18,6 +18,8 @@ export function DateCalendar({
   cellStyle?: object;
 }) {
   const now = today();
+  const { colors } = useTheme();
+  const s = useStyles();
   return (
     <View style={{ gap: 10 }}>
       <View style={s.header}>
@@ -41,7 +43,7 @@ export function DateCalendar({
                   renderCell(date)
                 ) : (
                   <View style={[s.dot, marked?.has(date) ? s.marked : date === now && s.today]}>
-                    <Text style={[s.num, marked?.has(date) && { color: '#fff' }, date === now && { fontWeight: '700' }]}>{Number(date.slice(8))}</Text>
+                    <Text style={[s.num, marked?.has(date) && { color: colors.onAccent }, date === now && { fontWeight: '700' }]}>{Number(date.slice(8))}</Text>
                   </View>
                 )}
               </Pressable>
@@ -53,7 +55,7 @@ export function DateCalendar({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 8 },
   arrow: { fontSize: 20, color: colors.muted },
   month: { fontSize: 15, color: colors.text },
@@ -64,4 +66,4 @@ const s = StyleSheet.create({
   marked: { backgroundColor: colors.red },
   today: { borderWidth: 1.5, borderColor: colors.blue },
   num: { fontSize: 14, color: colors.text },
-});
+}));
