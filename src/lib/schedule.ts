@@ -89,6 +89,10 @@ export function closedReason(data: Pick<ScheduleData, 'store' | 'storeUnavailabi
   return data.store.openHours[dayKey(date)]?.isOpen ? null : 'Closed';
 }
 
+/** True on a special closed date (store unavailability), as opposed to a regular closed weekday. */
+export const isSpecialClosure = (data: Pick<ScheduleData, 'storeUnavailability'>, date: string) =>
+  data.storeUnavailability.some((u) => u.date === date);
+
 /** §6 rules 2–4: regular availability for the period, and no unavailable date. */
 export function isAvailable(data: ScheduleData, emp: Employee, date: string, period: Period) {
   if (data.employeeUnavailability.some((u) => u.employeeId === emp.id && u.date === date)) return false;
@@ -145,7 +149,8 @@ export type CopySkip = { date: string; employeeName: string; reason: string };
 /**
  * Copy assignments from `weeksBack` weeks before each target date (1 = the previous week).
  * Replace removes the targets' existing assignments first; Merge keeps them and skips duplicates.
- * Skips closed dates and employees who are now unavailable.
+ * Skips regular closed weekdays and employees who are now unavailable. A special closed date (e.g. a holiday)
+ * keeps the copied shifts as-is: the closure hides them, and they carry over when that week is copied again.
  */
 export function planCopy(data: ScheduleData, targets: string[], mode: CopyMode, weeksBack = 1) {
   const targetSet = new Set(targets);
@@ -156,14 +161,15 @@ export function planCopy(data: ScheduleData, targets: string[], mode: CopyMode, 
 
   for (const date of targets) {
     const source = data.assignments.filter((a) => a.date === addDays(date, -7 * weeksBack));
-    const closed = closedReason(data, date);
+    const special = isSpecialClosure(data, date);
+    const closed = special ? null : closedReason(data, date);
     for (const a of source) {
       const emp = data.employees.find((e) => e.id === a.employeeId);
       const shift = data.shiftTypes.find((s) => s.id === a.shiftTypeId);
       if (!emp || !shift) continue;
       const skip = (reason: string) => skipped.push({ date, employeeName: emp.name, reason });
       if (closed) skip(`store closed (${closed})`);
-      else if (!isAvailable(data, emp, date, periodOf(shift, data.store, date))) skip('unavailable');
+      else if (!special && !isAvailable(data, emp, date, periodOf(shift, data.store, date))) skip('unavailable');
       else if (![...kept, ...toInsert].some((x) => x.date === date && x.employeeId === a.employeeId && x.shiftTypeId === a.shiftTypeId)) {
         toInsert.push({ employeeId: a.employeeId, shiftTypeId: a.shiftTypeId, roleId: a.roleId, date });
       }
