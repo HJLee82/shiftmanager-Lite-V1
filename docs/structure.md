@@ -152,7 +152,7 @@ Derived display values:
 Header row: `← Back` · **Wednesday, June 10, 2026** · buttons (admin only):
 - `Copy Previous Week` — copy assignments for this **same weekday from 7 days earlier** into this day (see §6).
 - `+ Add Shift` (green) — opens `InlineShiftForm` (choose Morning or Night by shift type).
-- `Done` — saves all pending changes and returns to weekly view.
+- `Done` — saves all pending changes and returns to weekly view (or to the monthly view, with the same date selected, when opened from there). `← Back` returns the same way.
 
 Body: two cards — **Morning** and **Night**. Each card:
 1. **Unavailable employees at the top** — red/pink box, **bold** red names (employee unavailable date, or not available that weekday/period). Always visible so the manager sees them first.
@@ -179,6 +179,7 @@ Body: two cards — **Morning** and **Night**. Each card:
   - Unavailable employees shown at top of each section (same red bold style).
   - Buttons: `Copy Previous Week` · `Done`.
   - Clicked date's column is highlighted.
+  - **Click a day header** in this week → `/schedule/daily/[date]` (confirms first if the week has unsaved changes).
 
 ### 5.6 Employees List (`/employees`)
 - Title `Employees` + `+ Add Employee` (green, admin).
