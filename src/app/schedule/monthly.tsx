@@ -95,7 +95,15 @@ function WeekEditor({ date }: { date: string }) {
   const { data } = useScheduleData(addDays(dates[0], -7 * COPY_WEEKS), dates[6]);
   const staged = useStagedSchedule(data);
   const copy = useCopyWeek(staged);
+  const { confirm } = useDialog();
   useUnsavedChanges(staged.dirty);
+
+  /** Opens the day's page; Back there returns here. */
+  const openDay = async (d: string) => {
+    if (staged.dirty && !(await confirm('Leave without saving?', 'Your changes to this week will be lost.', 'Leave', 'red'))) return;
+    staged.discard();
+    router.push(`/schedule/daily/${d}?from=monthly`);
+  };
 
   return (
     <View style={{ gap: 10 }}>
@@ -109,7 +117,7 @@ function WeekEditor({ date }: { date: string }) {
         )}
       </Row>
       {staged.view ? (
-        <WeekGrid data={staged.view} dates={dates} highlight={date} staged={isAdmin ? staged : undefined} />
+        <WeekGrid data={staged.view} dates={dates} highlight={date} staged={isAdmin ? staged : undefined} onDayPress={openDay} />
       ) : (
         <Loading />
       )}

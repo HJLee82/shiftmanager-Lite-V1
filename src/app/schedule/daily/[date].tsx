@@ -14,7 +14,8 @@ import { useDialog } from '@/ui/dialog';
 import { useTheme } from '@/ui/theme-context';
 
 export default function Daily() {
-  const params = useLocalSearchParams<{ date: string }>();
+  // `from=monthly` when opened from the Monthly page's week, so Back/Done return there.
+  const params = useLocalSearchParams<{ date: string; from?: string }>();
   const date = isDate(params.date) ? params.date : today();
   const { isAdmin } = useStore();
   const { colors } = useTheme();
@@ -26,15 +27,18 @@ export default function Daily() {
   const [adding, setAdding] = useState(false);
   useUnsavedChanges(staged.dirty);
 
-  const weekly = () => router.navigate({ pathname: '/schedule/weekly', params: { week: mondayOf(date) } });
+  const leave = () =>
+    params.from === 'monthly'
+      ? router.navigate({ pathname: '/schedule/monthly', params: { month: date.slice(0, 7), date } })
+      : router.navigate({ pathname: '/schedule/weekly', params: { week: mondayOf(date) } });
   const back = async () => {
     if (staged.dirty && !(await confirm('Leave without saving?', 'Your changes will be lost.', 'Leave', 'red'))) return;
     staged.discard();
-    weekly();
+    leave();
   };
   const done = async () => {
     await staged.commit();
-    weekly();
+    leave();
   };
 
   const view = staged.view;
