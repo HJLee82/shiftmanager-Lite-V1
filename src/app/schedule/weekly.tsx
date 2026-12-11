@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { ScheduleTabs } from '@/components/ScheduleTabs';
-import { useCopyPreviousWeek } from '@/components/useCopyPreviousWeek';
+import { useCopyWeek } from '@/components/useCopyWeek';
 import { WeekGrid } from '@/components/WeekGrid';
 import { addDays, formatMDY, isDate, mondayOf, today, weekDates } from '@/lib/dates';
 import { useScheduleData } from '@/lib/queries';
+import { COPY_WEEKS } from '@/lib/schedule';
 import { useStore } from '@/lib/session';
 import { useStagedSchedule } from '@/lib/staged';
 import { useUnsavedChanges } from '@/lib/unsaved';
@@ -16,10 +18,11 @@ export default function Weekly() {
   const { week } = useLocalSearchParams<{ week?: string }>();
   const monday = mondayOf(isDate(week) ? week : today());
   const dates = weekDates(monday);
-  // From the week before, so Copy Previous Week has its source.
-  const { data } = useScheduleData(addDays(dates[0], -7), dates[6]);
+  // From COPY_WEEKS weeks before, so Copy a Week has its sources.
+  const { data } = useScheduleData(addDays(dates[0], -7 * COPY_WEEKS), dates[6]);
   const staged = useStagedSchedule(data);
-  const copy = useCopyPreviousWeek(staged);
+  const copy = useCopyWeek(staged);
+  const [copiedFrom, setCopiedFrom] = useState<string | null>(null);
   useUnsavedChanges(staged.dirty);
 
   /** Leaves the copied-but-unsaved week only after confirming. */
@@ -43,7 +46,15 @@ export default function Weekly() {
               <Button title={staged.pending ? 'Saving…' : 'Save'} onPress={staged.commit} disabled={staged.pending} />
             </Row>
           ) : (
-            <Button title="Copy Previous Week" color="grey" onPress={() => copy(dates)} disabled={!staged.view} />
+            <Button
+              title="Copy a Week"
+              color="grey"
+              onPress={async () => {
+                const label = await copy(dates);
+                if (label) setCopiedFrom(label);
+              }}
+              disabled={!staged.view}
+            />
           ))}
       </Row>
       <Row gap={16}>
@@ -54,7 +65,7 @@ export default function Weekly() {
         <Link title="→" onPress={() => go(addDays(monday, 7))} style={{ fontSize: 20, paddingHorizontal: 6 }} />
         <Button title="Today" color="outline" small onPress={() => go(today())} />
       </Row>
-      <Muted>{staged.dirty ? 'Copied from last week. Save to keep the changes.' : 'Tap a day to see its details.'}</Muted>
+      <Muted>{staged.dirty ? `Copied from ${copiedFrom ?? 'another week'}. Save to keep the changes.` : 'Tap a day to see its details.'}</Muted>
       {staged.view ? (
         <WeekGrid
           data={staged.view}

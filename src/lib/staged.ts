@@ -25,9 +25,9 @@ export function useStagedSchedule(data: ScheduleData | undefined) {
     add: (a: Omit<Assignment, 'id'>) => edit((l) => [...l, { ...a, id: `new-${nextTempId++}` }]),
     update: (a: Assignment) => edit((l) => l.map((x) => (x.id === a.id ? a : x))),
     remove: (id: string) => edit((l) => l.filter((x) => x.id !== id)),
-    /** Stage a copy from 7 days before each target date. Returns what was skipped. */
-    copyPreviousWeek: (targets: string[], mode: CopyMode) => {
-      const plan = planCopy({ ...data!, assignments: current }, targets, mode);
+    /** Stage a copy from `weeksBack` weeks before each target date. Returns what was skipped. */
+    copyWeek: (targets: string[], mode: CopyMode, weeksBack: number) => {
+      const plan = planCopy({ ...data!, assignments: current }, targets, mode, weeksBack);
       edit((l) => [
         ...l.filter((x) => !plan.toDelete.includes(x.id)),
         ...plan.toInsert.map((a) => ({ ...a, id: `new-${nextTempId++}` })),
