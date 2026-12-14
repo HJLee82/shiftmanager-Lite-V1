@@ -121,4 +121,4 @@ docs/
 ## Roadmap
 
 - **Next:** run on iOS / Android (simulator, then devices) and replace the iOS wheel dropdowns.
-- **Pro version:** self sign-up for managers and employees.
+- **Pro version → Shiftly:** built in a separate repo (`../Shiftly`). See its `README.md` and `docs/plan.md`.
