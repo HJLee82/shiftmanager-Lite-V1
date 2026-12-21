@@ -12,11 +12,12 @@ Built with **Expo (React Native) + Supabase**. Web first; iOS and Android builds
 | Area | What it does |
 |---|---|
 | **Dashboard** | This week's schedule, who is available today (admin only), shortcuts |
-| **Weekly schedule** | Mon–Sun grid split into Morning and Night; tap a day for details |
-| **Daily schedule** | Add, edit and delete shifts in place; unavailable employees shown first in bold red; Copy Previous Week; edits are saved together with **Done** |
-| **Monthly schedule** | Month calendar with shift chips; tap a date to edit that week below |
+| **Weekly schedule** | Mon–Sun grid split into Morning and Night; tap a day for details; Copy a Week |
+| **Daily schedule** | Add, edit and delete shifts in place; unavailable employees shown first in bold red; Copy a Week; edits are saved together with **Done** |
+| **Monthly schedule** | Month calendar with shift chips; tap a date to edit that week below (Copy a Week, Done); tap a day header in that week to open the Daily page |
 | **Employees** (admin only) | List, detail, add and edit: photo, weekly availability (a shift or All Day), unavailable dates |
 | **Settings** (admin only) | Store name and viewer link, open hours, break time, shift hours, store closed dates, roles |
+| **Appearance** | Light / dark toggle (☀︎ / ☾) in the top bar and on the login page, for admins and viewers. Light by default; the choice is saved on the device |
 
 ### Who can do what
 
@@ -33,7 +34,8 @@ One admin account owns one store. Permissions are enforced in the database (Supa
 ### Scheduling rules
 
 - **Available** = the store is open, the employee's weekly availability covers that period, and they have no unavailable date. Everyone else can still be assigned from the **Others** list.
-- **Copy Previous Week** copies from 7 days earlier. If the target already has shifts, it asks to **Replace** or **Merge**, and it reports what it skipped (store closed, employee unavailable).
+- **Copy a Week** (Weekly, Monthly week editor, Daily) lists the last 4 weeks that have shifts, e.g. "2 weeks ago · Nov 24 – 30 (9 shifts)", and copies the one you pick. If the target already has shifts, it asks to **Replace** or **Merge**, and it reports what it skipped (regular closed weekday, employee unavailable).
+- **Closed days:** regular closed weekdays (from Open hours) are skipped when copying. Special closed dates (e.g. a holiday) keep the copied shifts, hidden by the closure: they carry over to later copies and reappear if the closure is removed.
 - The role is chosen for each assigned shift and shown as a letter in a circle.
 - Shift cards are blue for Morning and purple for Night. Morning shifts that run to closing (for example 3pm - closing) are inverted: solid blue with light text.
 - In Night, people who didn't work that Morning are listed first, inverted: solid purple with light text.
@@ -96,6 +98,8 @@ npx expo export -p web               # build to dist/
 npx eas-cli@latest deploy --prod     # upload and make it the live version
 ```
 
+A **demo site** with sample data runs at **https://shiftmanager-lite--sample.expo.app**, on its own Supabase project so the real store's data is never used for demos. Build it with the demo project's `EXPO_PUBLIC_SUPABASE_*` values set in the shell (never in `.env.local`), export outside the repo, then deploy with `--alias sample` (no `--prod`).
+
 ## Project structure
 
 ```
@@ -104,13 +108,16 @@ src/
     _layout.tsx   Providers, navigation, and which screens admins / viewers can open
     s/[token].tsx Viewer entry from a share link
   components/     Schedule and employee building blocks (WeekGrid, ShiftCard, InlineShiftForm, …)
+    useCopyWeek.ts  Copy a Week: pick the source week, Replace / Merge, skip report
   lib/
-    schedule.ts   Scheduling rules: Morning/Night, availability, Copy Previous Week (no UI, unit tested)
+    schedule.ts   Scheduling rules: Morning/Night, availability, Copy a Week (no UI, unit tested)
     dates.ts      Date helpers and formats ("Mon, 6/8", "10:30am - 3pm")
     api.ts        Supabase reads and writes
     session.tsx   Admin login / viewer link / signed out
     staged.ts     Holds schedule edits until Done
-  ui/             Shared UI (Button, Card, Select, TimeSelect, dialogs) and theme colors
+    unsaved.ts    Asks before leaving a page with unsaved edits
+    queries.ts    Shared data loading (TanStack Query)
+  ui/             Shared UI (Button, Card, Select, TimeSelect, dialogs), light / dark theme and its toggle
 public/          Web page template, home-screen manifest and icons
 supabase/
   schema.sql      Tables, Row Level Security, photo storage
@@ -118,7 +125,6 @@ docs/
   structure.md    Product spec
 ```
 
-## Roadmap
+## Status
 
-- **Next:** run on iOS / Android (simulator, then devices) and replace the iOS wheel dropdowns.
-- **Pro version → Shiftly:** built in a separate repo (`../Shiftly`). See its `README.md` and `docs/plan.md`.
+ShiftManager Lite is **complete** and in use. Native iOS / Android apps and new features continue in **Shiftly**, the Pro version, built in a separate repo (`../Shiftly`). See its `README.md` and `docs/plan.md`.

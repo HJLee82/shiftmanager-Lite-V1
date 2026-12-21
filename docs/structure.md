@@ -16,7 +16,7 @@ gluestack-ui can be adopted once its NativeWind v5 stack is stable).
 |---|---|---|
 | View dashboard, schedules, employees | ✅ | ✅ |
 | Add / edit / delete shifts, employees, settings | ✅ | ❌ |
-| Copy previous week | ✅ | ❌ |
+| Copy a Week | ✅ | ❌ |
 | Access Settings page | ✅ | ❌ (hide nav link, block route) |
 
 Rules:
