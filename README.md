@@ -127,4 +127,4 @@ docs/
 
 ## Status
 
-ShiftManager Lite is **complete** and in use. Native iOS / Android apps and new features continue in **Shiftly**, the Pro version, built in a separate repo (`../Shiftly`). See its `README.md` and `docs/plan.md`.
+Native iOS / Android apps and new features continue in **Shiftly**, the Pro version, built in a separate repo (`../Shiftly`).
